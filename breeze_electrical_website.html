@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breeze Electrical Contractors | Wimborne, Poole & Bournemouth Electricians</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brandBlue: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        },
+                        brandTeal: {
+                            400: '#2dd4bf',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                        },
+                        brandAmber: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- React & Babel CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        /* Pulse wave animation for live status badge */
+        @keyframes custom-pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: .4; transform: scale(1.15); }
+        }
+        .animate-custom-pulse {
+            animation: custom-pulse 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased font-sans">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        function App() {
+            // Theme state management
+            const [darkMode, setDarkMode] = useState(true);
+            
+            // Before/After Slider state (percentage from 0 to 100)
+            const [sliderPos, setSliderPos] = useState(50);
+            const [isDragging, setIsDragging] = useState(false);
+            const sliderRef = useRef(null);
+
+            // Active category in Services tab
+            const [activeServiceTab, setActiveServiceTab] = useState('domestic');
+
+            // Quick Quote Form State
+            const [quoteData, setQuoteData] = useState({
+                serviceType: 'domestic',
+                consumerUnit: 'none',
+                evCharger: 'none',
+                rewire: 'none',
+                eicr: 'none',
+                extraSockets: 0,
+                downlights: 0,
+                outdoorSocket: false,
+                smartHome: false,
+                name: '',
+                phone: '',
+                email: '',
+                postcode: '',
+                notes: ''
+            });
+
+            const [estimatedTotal, setEstimatedTotal] = useState(0);
+            const [estimatedHours, setEstimatedHours] = useState(0);
+            const [quoteSubmitted, setQuoteSubmitted] = useState(false);
+            const [contactSubmitted, setContactSubmitted] = useState(false);
+
+            // Toggle Dark Mode
+            useEffect(() => {
+                const root = window.document.documentElement;
+                if (darkMode) {
+                    root.classList.add('dark');
+                } else {
+                    root.classList.remove('dark');
+                }
+            }, [darkMode]);
+
+            // Dynamic quote calculation effect
+            useEffect(() => {
+                let cost = 0;
+                let hours = 0;
+
+                // Consumer unit cost calculations
+                if (quoteData.consumerUnit === 'standard') {
+                    cost += 550;
+                    hours += 6;
+                } else if (quoteData.consumerUnit === 'premium') {
+                    cost += 750;
+                    hours += 8;
+                }
+
+                // EV Charger calculations
+                if (quoteData.evCharger === 'standard') {
+                    cost += 850;
+                    hours += 4;
+                } else if (quoteData.evCharger === 'solar') {
+                    cost += 1150;
+                    hours += 6;
+                }
+
+                // Rewire cost calculations
+                if (quoteData.rewire === 'flat') {
+                    cost += 3200;
+                    hours += 40;
+                } else if (quoteData.rewire === 'semi') {
+                    cost += 4500;
+                    hours += 56;
+                } else if (quoteData.rewire === 'detached') {
+                    cost += 5800;
+                    hours += 72;
+                }
+
+                // EICR Testing calculations
+                if (quoteData.eicr === 'standard') {
+                    cost += 180;
+                    hours += 3;
+                } else if (quoteData.eicr === 'premium') {
+                    cost += 220;
+                    hours += 4;
+                }
+
+                // Add-on cost calculations
+                cost += (quoteData.extraSockets * 85);
+                hours += (quoteData.extraSockets * 0.75);
+
+                cost += (quoteData.downlights * 45);
+                hours += (quoteData.downlights * 0.5);
+
+                if (quoteData.outdoorSocket) {
+                    cost += 95;
+                    hours += 1.5;
+                }
+                if (quoteData.smartHome) {
+                    cost += 180;
+                    hours += 2.5;
+                }
+
+                setEstimatedTotal(cost);
+                setEstimatedHours(Math.ceil(hours));
+            }, [quoteData]);
+
+            // Slider drag handlers
+            const handleMove = (clientX) => {
+                if (!sliderRef.current) return;
+                const rect = sliderRef.current.getBoundingClientRect();
+                const x = clientX - rect.left;
+                let percentage = (x / rect.width) * 100;
+                if (percentage < 0) percentage = 0;
+                if (percentage > 100) percentage = 100;
+                setSliderPos(percentage);
+            };
+
+            const handleTouchMove = (e) => {
+                if (!isDragging) return;
+                handleMove(e.touches[0].clientX);
+            };
+
+            const handleMouseMove = (e) => {
+                if (!isDragging) return;
+                handleMove(e.clientX);
+            };
+
+            useEffect(() => {
+                const handleMouseUp = () => setIsDragging(false);
+                window.addEventListener('mouseup', handleMouseUp);
+                window.addEventListener('touchend', handleMouseUp);
+                return () => {
+                    window.removeEventListener('mouseup', handleMouseUp);
+                    window.removeEventListener('touchend', handleMouseUp);
+                };
+            }, [isDragging]);
+
+            // Form actions
+            const handleQuoteChange = (field, value) => {
+                setQuoteData(prev => ({ ...prev, [field]: value }));
+            };
+
+            const handleQuoteSubmit = (e) => {
+                e.preventDefault();
+                setQuoteSubmitted(true);
+            };
+
+            const handleContactSubmit = (e) => {
+                e.preventDefault();
+                setContactSubmitted(true);
+            };
+
+            // Testimonials data set
+            const testimonials = [
+                {
+                    name: "Rhys Elliott",
+                    location: "Wimborne, Dorset",
+                    rating: 5,
+                    date: "Recent Customer",
+                    text: "Matt came out and completed an electrical safety report on my property. He was incredibly thorough, tidy, and professional. I received the certified EICR document via email within 24 hours of him completing the testing. Brilliant service!"
+                },
+                {
+                    name: "Martin Fox",
+                    location: "Corfe Mullen",
+                    rating: 5,
+                    date: "Recent Customer",
+                    text: "Finding a reliable electrician is hard nowadays, but Matt is a rarity. He arrived exactly when he said he would, left the kitchen spotless after installing our new smart downlights, and charged exactly what he quoted. Outstanding local firm."
+                },
+                {
+                    name: "Steven Wain",
+                    location: "Broadstone",
+                    rating: 5,
+                    date: "Recent Customer",
+                    text: "Excellent service. Matt came out at very short notice to sort out a tripping oven socket. He thoroughly diagnosed the issues, explained everything in plain English, and repaired it perfectly. Honest, friendly, and very reasonably priced."
+                }
+            ];
+
+            return (
+                <div class="min-h-screen transition-colors duration-300">
+                    
+                    {}
+                    {/* Top Emergency Alert Bar */}
+                    <div class="bg-gradient-to-r from-red-600 via-amber-600 to-red-600 text-white py-2 px-4 text-center text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 relative z-50 shadow-md">
+                        <span class="inline-block w-2.5 h-2.5 bg-white rounded-full animate-custom-pulse"></span>
+                        <i class="fa-solid fa-bolt text-amber-300"></i>
+                        <span>24/7 Emergency Repairs & Fault Finding: <a href="tel:07966159749" class="underline hover:text-amber-200 transition-colors">07966 159749</a></span>
+                        <span class="hidden md:inline-opacity-80 md:inline ml-2">| Prompt support across Wimborne, Poole & Bournemouth</span>
+                    </div>
+
+                    {}
+                    {/* Navigation Header */}
+                    <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-300 shadow-sm">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+                            
+                            {/* Logo */}
+                            <a href="#home" class="flex items-center gap-3 group">
+                                <div class="w-11 h-11 bg-gradient-to-tr from-sky-500 to-teal-400 rounded-xl flex items-center justify-center text-white shadow-lg shadow-teal-500/20 transform group-hover:scale-105 transition-transform">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-6 h-6 animate-pulse">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 to-sky-700 dark:from-white dark:to-teal-300 bg-clip-text text-transparent">BREEZE</span>
+                                    <div class="text-[10px] font-bold tracking-[0.25em] text-teal-500 dark:text-teal-400 -mt-1 uppercase">Electrical</div>
+                                </div>
+                            </a>
+
+                            {/* Desktop Nav Links */}
+                            <nav class="hidden lg:flex items-center gap-8">
+                                <a href="#services" class="text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-teal-400 transition-colors">Our Services</a>
+                                <a href="#before-after" class="text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-teal-400 transition-colors">Before & After</a>
+                                <a href="#estimator" class="text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-teal-400 transition-colors flex items-center gap-1.5">
+                                    <span class="w-2 h-2 bg-teal-400 rounded-full"></span> Quote Builder
+                                </a>
+                                <a href="#meet-matt" class="text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-teal-400 transition-colors">Why Choose Us</a>
+                                <a href="#reviews" class="text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-teal-400 transition-colors">Reviews</a>
+                                <a href="#contact" class="text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-teal-400 transition-colors">Contact</a>
+                            </nav>
+
+                            {/* Utility Actions */}
+                            <div class="flex items-center gap-4">
+                                {/* Light/Dark Toggle */}
+                                <button 
+                                    onClick={() => setDarkMode(!darkMode)}
+                                    className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-teal-400 transition-colors"
+                                    aria-label="Toggle visual theme"
+                                >
+                                    {darkMode ? <i class="fa-solid fa-sun text-lg text-amber-400"></i> : <i class="fa-solid fa-moon text-lg text-indigo-900"></i>}
+                                </button>
+
+                                {/* Direct Dial Mobile Call Link */}
+                                <a 
+                                    href="tel:07966159749" 
+                                    class="hidden md:flex items-center gap-2 bg-sky-50 dark:bg-slate-800 text-sky-700 dark:text-teal-300 px-4 py-2.5 rounded-xl border border-sky-100 dark:border-slate-700 font-semibold text-sm hover:bg-sky-100 dark:hover:bg-slate-700 transition-all"
+                                >
+                                    <i class="fa-solid fa-phone"></i>
+                                    <span>07966 159749</span>
+                                </a>
+
+                                {/* Instant Quote CTA */}
+                                <a 
+                                    href="#estimator" 
+                                    class="bg-gradient-to-r from-sky-600 to-teal-500 hover:from-sky-700 hover:to-teal-600 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-teal-500/20 hover:shadow-teal-500/35 transition-all text-center"
+                                >
+                                    Get Quote
+                                </a>
+                            </div>
+                        </div>
+                    </header>
+
+                    {}
+                    {/* Hero Section */}
+                    <section id="home" class="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-32 bg-slate-100 dark:bg-slate-900/40">
+                        {/* Interactive Spark Background effects */}
+                        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,var(--tw-gradient-stops))] from-teal-500/10 via-sky-500/5 to-transparent pointer-events-none"></div>
+                        
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+                            <div class="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+                                
+                                {/* Hero Copywriting */}
+                                <div class="lg:col-span-7 space-y-8 text-center lg:text-left">
+                                    {/* Trust Badge */}
+                                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 shadow-sm mx-auto lg:mx-0">
+                                        <span class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
+                                        <span>NICEIC Aligned & 18th Edition Qualified Electrician</span>
+                                    </div>
+
+                                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-slate-900 dark:text-white">
+                                        Modern Electrical Solutions <br/>
+                                        <span class="bg-gradient-to-r from-sky-500 via-teal-400 to-emerald-400 bg-clip-text text-transparent">Built on Safety & Trust</span>
+                                    </h1>
+
+                                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto lg:mx-0">
+                                        We are Breeze Electrical Contractors. Fully certified, insured, and based in Wimborne. Delivering immaculate rewires, fuseboard upgrades, and EV charger installs across Bournemouth, Poole, and surrounding Dorset.
+                                    </p>
+
+                                    {/* Hero CTA Block */}
+                                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                                        <a 
+                                            href="#estimator" 
+                                            class="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold px-8 py-4 rounded-xl text-center shadow-lg hover:translate-y-[-1px] transition-all flex items-center justify-center gap-2.5"
+                                        >
+                                            <i class="fa-solid fa-calculator text-teal-500"></i>
+                                            <span>Build Instant Estimate</span>
+                                        </a>
+                                        <a 
+                                            href="tel:07966159749" 
+                                            class="w-full sm:w-auto bg-gradient-to-r from-sky-600 to-teal-500 text-white hover:opacity-95 font-bold px-8 py-4 rounded-xl text-center shadow-lg hover:translate-y-[-1px] transition-all flex items-center justify-center gap-2.5"
+                                        >
+                                            <i class="fa-solid fa-phone"></i>
+                                            <span>Call Matt Now</span>
+                                        </a>
+                                    </div>
+
+                                    {/* Core Benefits row */}
+                                    <div class="grid grid-cols-3 gap-4 pt-4 border-t border-slate-200 dark:border-slate-800 text-center lg:text-left">
+                                        <div>
+                                            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">100%</div>
+                                            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Certified & Insured</div>
+                                        </div>
+                                        <div>
+                                            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">No Sub</div>
+                                            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Direct Service Guarantee</div>
+                                        </div>
+                                        <div>
+                                            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">24/7</div>
+                                            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Emergency Response</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {}
+                                {/* Hero Graphic Elements */}
+                                <div class="lg:col-span-5 relative">
+                                    <div class="relative mx-auto max-w-[380px] sm:max-w-[420px]">
+                                        {/* Main Card */}
+                                        <div class="bg-gradient-to-b from-slate-900 to-slate-950 p-8 rounded-3xl border border-slate-800 shadow-2xl relative z-10 text-white overflow-hidden">
+                                            {/* Circuit Grid Decorative lines */}
+                                            <div class="absolute inset-0 opacity-10 bg-[linear-gradient(to_right,#808080_1px,transparent_1px),linear-gradient(to_bottom,#808080_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
+                                            
+                                            <div class="flex justify-between items-start mb-6">
+                                                <div class="flex items-center gap-2">
+                                                    <span class="w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse"></span>
+                                                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">System Status: Secure</span>
+                                                </div>
+                                                <div class="text-teal-400 text-lg"><i class="fa-solid fa-shield-halved"></i></div>
+                                            </div>
+
+                                            <div class="space-y-6">
+                                                <div class="border-l-2 border-teal-500 pl-4 space-y-1">
+                                                    <div class="text-xs text-slate-400">Current Phase</div>
+                                                    <div class="text-2xl font-black font-mono tracking-wider text-slate-100">230V <span class="text-teal-400 text-sm">~ 50Hz</span></div>
+                                                </div>
+
+                                                {/* Mini schematic items */}
+                                                <div class="space-y-3 pt-2">
+                                                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-800/60 border border-slate-700/50">
+                                                        <div class="flex items-center gap-3">
+                                                            <div class="w-8 h-8 rounded-lg bg-teal-500/20 text-teal-400 flex items-center justify-center"><i class="fa-solid fa-car-battery"></i></div>
+                                                            <div class="text-xs font-bold">EV Charger</div>
+                                                        </div>
+                                                        <span class="text-[10px] bg-teal-500/10 text-teal-400 font-bold px-2.5 py-1 rounded-full border border-teal-500/20">Online & Ready</span>
+                                                    </div>
+
+                                                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-800/60 border border-slate-700/50">
+                                                        <div class="flex items-center gap-3">
+                                                            <div class="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center"><i class="fa-solid fa-house-signal"></i></div>
+                                                            <div class="text-xs font-bold">Smart Consumer Unit</div>
+                                                        </div>
+                                                        <span class="text-[10px] bg-sky-500/10 text-sky-400 font-bold px-2.5 py-1 rounded-full border border-sky-500/20">Protected (SPD)</span>
+                                                    </div>
+                                                </div>
+
+                                                <div class="text-center pt-2">
+                                                    <a href="#estimator" class="inline-flex items-center gap-2 text-xs font-bold text-teal-400 hover:text-teal-300 transition-colors">
+                                                        <span>Explore Smart Integrations</span>
+                                                        <i class="fa-solid fa-arrow-right"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Floating Trust Indicator */}
+                                        <div class="absolute -bottom-6 -right-6 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl shadow-xl z-20 flex items-center gap-3.5 transform rotate-3">
+                                            <div class="w-11 h-11 bg-amber-500/10 text-amber-500 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-medal"></i></div>
+                                            <div>
+                                                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 leading-none">10+ Years Local</div>
+                                                <div class="text-sm font-bold text-slate-800 dark:text-white mt-1">Trusted Dorset Reputation</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </section>
+
+                    {}
+                    {/* Accreditation Banner */}
+                    <section class="border-y border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-950 py-8">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <p class="text-center text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-6">Fully Accredited & Authorized Contractors</p>
+                            <div class="flex flex-wrap justify-center items-center gap-8 md:gap-16 opacity-75 grayscale hover:grayscale-0 transition-all duration-300">
+                                <div class="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-bold">
+                                    <div class="w-8 h-8 rounded-lg bg-teal-500 text-white flex items-center justify-center"><i class="fa-solid fa-bolt-lightning"></i></div>
+                                    <span>NICEIC COMPLIANT</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-bold">
+                                    <div class="w-8 h-8 rounded-lg bg-sky-500 text-white flex items-center justify-center"><i class="fa-solid fa-charging-station"></i></div>
+                                    <span>OZEV APPROVED EV</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-bold">
+                                    <div class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center"><i class="fa-solid fa-graduation-cap"></i></div>
+                                    <span>CITY & GUILDS (18TH ED)</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-bold">
+                                    <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center"><i class="fa-solid fa-shield-halved"></i></div>
+                                    <span>ECS GOLD CARD</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {}
+                    {/* Interactive Before & After Slider Section */}
+                    <section id="before-after" class="py-20 lg:py-28 bg-slate-50 dark:bg-slate-900/10">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            
+                            {/* Header */}
+                            <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
+                                <span class="text-teal-500 dark:text-teal-400 text-xs font-extrabold tracking-widest uppercase">Safe Board Upgrades</span>
+                                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">Fuseboard Upgrades: Old vs Modern Safety</h2>
+                                <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg">
+                                    Slide across to compare a hazardous, outdated rewirable fuseboard with a fully-compliant dual-RCD, surge-protected modern consumer unit.
+                                </p>
+                            </div>
+
+                            {/* Slider Component */}
+                            <div class="relative max-w-3xl mx-auto h-[450px] rounded-3xl overflow-hidden shadow-2xl border border-slate-300 dark:border-slate-800 select-none bg-slate-900" 
+                                 ref={sliderRef}
+                                 onMouseMove={handleMouseMove}
+                                 onTouchMove={handleTouchMove}
+                                 onMouseDown={() => setIsDragging(true)}
+                                 onTouchStart={() => setIsDragging(true)}>
+                                
+                                {/* BEFORE SIDE (OLD FUSEBOARD - Right Side) */}
+                                <div class="absolute inset-0 bg-slate-950 flex flex-col justify-between p-8 text-white">
+                                    <div class="flex justify-between items-start">
+                                        <span class="bg-red-500/10 border border-red-500/30 text-red-400 font-bold text-xs uppercase px-3.5 py-1.5 rounded-full">Old Fusebox (Hazards Exist)</span>
+                                        <div class="text-right">
+                                            <div class="text-red-400 text-sm font-extrabold"><i class="fa-solid fa-triangle-exclamation"></i> Action Recommended</div>
+                                            <div class="text-[10px] text-slate-500">Fire Hazard & No RCD protection</div>
+                                        </div>
+                                    </div>
+
+                                    {/* Schematic Old Board Drawing */}
+                                    <div class="max-w-md mx-auto w-full my-6 bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-6">
+                                        <div class="text-center text-[10px] text-red-500 font-bold uppercase tracking-widest">⚠️ Rewirable Asbestos Carrier Fuse Box</div>
+                                        <div class="grid grid-cols-4 gap-3">
+                                            {[...Array(4)].map((_, i) => (
+                                                <div key={i} class="bg-slate-950 p-4 rounded-xl border border-dashed border-red-500/30 text-center space-y-2">
+                                                    <div class="w-4 h-8 bg-amber-900 rounded mx-auto border border-amber-800 opacity-60"></div>
+                                                    <span class="text-[9px] text-red-400 font-mono">Fuse {30 - (i*5)}A</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <div class="text-center text-[10px] text-slate-400 italic">No Surge Protective Device (SPD) present. Exposure to lightning strikes.</div>
+                                    </div>
+
+                                    <div class="text-right text-xs text-slate-400">Drag control bar left to upgrade</div>
+                                </div>
+
+                                {/* AFTER SIDE (MODERN UNIT - Left Side) */}
+                                <div class="absolute inset-0 bg-slate-900 flex flex-col justify-between p-8 text-white"
+                                     style={{ clipPath: `polygon(0 0, ${sliderPos}% 0, ${sliderPos}% 100%, 0 100%)` }}>
+                                    
+                                    <div class="flex justify-between items-start">
+                                        <span class="bg-teal-500/10 border border-teal-500/30 text-teal-400 font-bold text-xs uppercase px-3.5 py-1.5 rounded-full">Modern Upgrade (18th Edition BS7671)</span>
+                                        <div class="text-right">
+                                            <div class="text-teal-400 text-sm font-extrabold"><i class="fa-solid fa-circle-check"></i> Certified Safe</div>
+                                            <div class="text-[10px] text-slate-400">SPD and RCBO Tripping Switch Protection</div>
+                                        </div>
+                                    </div>
+
+                                    {/* Schematic Modern Consumer Unit Drawing */}
+                                    <div class="max-w-md mx-auto w-full my-6 bg-slate-850 p-6 rounded-2xl border border-slate-700/50 space-y-6">
+                                        <div class="text-center text-[10px] text-teal-400 font-bold uppercase tracking-widest">⚡ Premium Dual-RCD / RCBO Metal Consumer Unit</div>
+                                        <div class="grid grid-cols-6 gap-2">
+                                            <div class="bg-slate-900 p-3 rounded-lg border border-red-500/30 text-center col-span-2 space-y-1">
+                                                <div class="w-3.5 h-6 bg-red-600 rounded mx-auto"></div>
+                                                <span class="text-[8px] text-slate-300 font-bold block leading-none">Main Isolator</span>
+                                            </div>
+                                            <div class="bg-slate-900 p-3 rounded-lg border border-teal-500/20 text-center space-y-1">
+                                                <div class="w-2.5 h-5 bg-teal-500 rounded mx-auto"></div>
+                                                <span class="text-[8px] text-slate-300 font-bold block leading-none">SPD</span>
+                                            </div>
+                                            {[...Array(3)].map((_, i) => (
+                                                <div key={i} class="bg-slate-900 p-3 rounded-lg border border-teal-500/10 text-center space-y-1">
+                                                    <div class="w-2.5 h-5 bg-sky-500 rounded mx-auto transform translate-y-[-2px]"></div>
+                                                    <span class="text-[8px] text-slate-300 font-bold block leading-none">RCBO</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <div class="text-center text-[10px] text-teal-400 font-bold">100% Shock and Overload Protected</div>
+                                    </div>
+
+                                    <div class="text-left text-xs text-slate-400">Drag control bar right to roll back</div>
+                                </div>
+
+                                {/* Drag Handle Line */}
+                                <div class="absolute top-0 bottom-0 w-1 bg-teal-400 cursor-ew-resize z-30" style={{ left: `${sliderPos}%` }}>
+                                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-teal-400 hover:bg-teal-300 text-slate-900 rounded-full flex items-center justify-center shadow-2xl border-4 border-slate-900 text-xs">
+                                        <i class="fa-solid fa-arrows-left-right"></i>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            {/* Additional Explanatory Details */}
+                            <div class="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto mt-12 text-slate-600 dark:text-slate-300 text-sm">
+                                <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-200/60 dark:border-slate-700/50">
+                                    <div class="text-teal-500 dark:text-teal-400 text-lg mb-2"><i class="fa-solid fa-shield"></i></div>
+                                    <h4 class="font-bold text-slate-900 dark:text-white mb-1">RCD Shock Prevention</h4>
+                                    <p>Cuts supply in milliseconds to prevent severe shock. Outdated rewire fuse boxes can take seconds or fail entirely.</p>
+                                </div>
+                                <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-200/60 dark:border-slate-700/50">
+                                    <div class="text-teal-500 dark:text-teal-400 text-lg mb-2"><i class="fa-solid fa-cloud-bolt"></i></div>
+                                    <h4 class="font-bold text-slate-900 dark:text-white mb-1">Surge Protection (SPD)</h4>
+                                    <p>Protects delicate computers, TVs, and appliances from damage due to power surges or nearby lightning strikes.</p>
+                                </div>
+                                <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-200/60 dark:border-slate-700/50">
+                                    <div class="text-teal-500 dark:text-teal-400 text-lg mb-2"><i class="fa-solid fa-fire-extinguisher"></i></div>
+                                    <h4 class="font-bold text-slate-900 dark:text-white mb-1">Fire Safety Materials</h4>
+                                    <p>Modern boards are built inside fire-rated metal enclosures, vastly outperforming old combustible plastic boxes.</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    {}
+                    {/* Services Section */}
+                    <section id="services" class="py-20 lg:py-28 bg-white dark:bg-slate-950 border-y border-slate-200/80 dark:border-slate-800/80">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            
+                            {/* Header */}
+                            <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
+                                <span class="text-teal-500 dark:text-teal-400 text-xs font-extrabold tracking-widest uppercase">Expert Capabilities</span>
+                                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">Our Comprehensive Electrical Services</h2>
+                                <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg">
+                                    We undertake all aspects of electrical work, ranging from single sockets to complex commercial installations.
+                                </p>
+                            </div>
+
+                            {/* Tab Selectors */}
+                            <div class="flex justify-center flex-wrap gap-2 mb-12">
+                                {[
+                                    { id: 'domestic', label: 'Domestic Services', icon: 'fa-house' },
+                                    { id: 'commercial', label: 'Commercial & Industrial', icon: 'fa-building-shield' },
+                                    { id: 'ev', label: 'EV Charger Installation', icon: 'fa-charging-station' },
+                                    { id: 'testing', label: 'Testing & Landlord Reports', icon: 'fa-clipboard-check' }
+                                ].map(tab => (
+                                    <button
+                                        key={tab.id}
+                                        onClick={() => setActiveServiceTab(tab.id)}
+                                        className={`flex items-center gap-2.5 px-6 py-3 rounded-xl font-semibold text-sm transition-all border ${
+                                            activeServiceTab === tab.id
+                                                ? 'bg-slate-900 dark:bg-teal-500 text-white border-slate-900 dark:border-teal-500 shadow-md'
+                                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                                        }`}
+                                    >
+                                        <i class={`fa-solid ${tab.icon}`}></i>
+                                        <span>{tab.label}</span>
+                                    </button>
+                                ))}
+                            </div>
+
+                            {/* Tab Content Display */}
+                            <div class="grid lg:grid-cols-2 gap-12 items-center bg-slate-50 dark:bg-slate-900/30 p-8 sm:p-12 rounded-3xl border border-slate-200/80 dark:border-slate-800/80">
+                                
+                                <div class="space-y-6">
+                                    {activeServiceTab === 'domestic' && (
+                                        <>
+                                            <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white">Domestic Electrical Specialists</h3>
+                                            <p class="text-slate-600 dark:text-slate-300 text-base">
+                                                Keep your home safe, functional, and energy-efficient. Matt works meticulously to protect your home's integrity, ensuring tidy, clean work without exception.
+                                            </p>
+                                            <ul class="space-y-3">
+                                                {["Full and partial property rewires to 18th Edition standard.", "Fuseboard upgrades to dynamic dual-RCD metal boards.", "Kitchen & bathroom lighting layouts and smart downlight installs.", "Additional sockets, USB outlets, and outdoor garden power.", "Mains-wired, interlinked optical smoke & heat alarm systems."].map((li, idx) => (
+                                                    <li key={idx} class="flex items-start gap-2.5 text-sm font-medium text-slate-700 dark:text-slate-300">
+                                                        <i class="fa-solid fa-circle-check text-teal-500 mt-1"></i>
+                                                        <span>{li}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </>
+                                    )}
+
+                                    {activeServiceTab === 'commercial' && (
+                                        <>
+                                            <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white">Commercial Contracting & Power</h3>
+                                            <p class="text-slate-600 dark:text-slate-300 text-base">
+                                                Minimal downtime, maximum compliance. We deliver robust commercial installations customized to keep your business premises, retail site, or workshop operating efficiently.
+                                            </p>
+                                            <ul class="space-y-3">
+                                                {["Three-phase (3Ø) power installs and custom machinery feeds.", "Office refurbishment electrical planning and structured trunking wiring.", "Energy-efficient LED commercial warehouse lighting refits.", "Emergency escape exit lighting and safety sign installations.", "Regular commercial building compliance safety checks."].map((li, idx) => (
+                                                    <li key={idx} class="flex items-start gap-2.5 text-sm font-medium text-slate-700 dark:text-slate-300">
+                                                        <i class="fa-solid fa-circle-check text-teal-500 mt-1"></i>
+                                                        <span>{li}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </>
+                                    )}
+
+                                    {activeServiceTab === 'ev' && (
+                                        <>
+                                            <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white">OZEV Approved Smart EV Charging</h3>
+                                            <p class="text-slate-600 dark:text-slate-300 text-base">
+                                                Transition seamlessly to electric transport. We install state-of-the-art wall-mounted and solar-integrating smart chargers, certified and ready for OZEV-related grants.
+                                            </p>
+                                            <ul class="space-y-3">
+                                                {["7.4kW single-phase smart home wall charger installations.", "Commercial workspace multi-charger array deployment.", "Solar-matching chargers that utilize excess solar power directly.", "Integrated load-balancing protection to safeguard home circuits.", "Assistance with OZEV Grant claims for workplace & flats."].map((li, idx) => (
+                                                    <li key={idx} class="flex items-start gap-2.5 text-sm font-medium text-slate-700 dark:text-slate-300">
+                                                        <i class="fa-solid fa-circle-check text-teal-500 mt-1"></i>
+                                                        <span>{li}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </>
+                                    )}
+
+                                    {activeServiceTab === 'testing' && (
+                                        <>
+                                            <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white">Safety Inspections, Testing & EICRs</h3>
+                                            <p class="text-slate-600 dark:text-slate-300 text-base">
+                                                Providing peace of mind through complete compliance documentation. Ensure your properties meet strict safety laws with our highly certified testing solutions.
+                                            </p>
+                                            <ul class="space-y-3">
+                                                {["Electrical Installation Condition Reports (EICR) for Landlords.", "Homebuyer testing & pre-purchase comprehensive inspections.", "Fault diagnostics, tripping breaker identification, and socket testing.", "Visual reports and immediate safety remedial recommendations.", "PAT (Portable Appliance Testing) compliance certificates."].map((li, idx) => (
+                                                    <li key={idx} class="flex items-start gap-2.5 text-sm font-medium text-slate-700 dark:text-slate-300">
+                                                        <i class="fa-solid fa-circle-check text-teal-500 mt-1"></i>
+                                                        <span>{li}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </>
+                                    )}
+
+                                    <div class="pt-4 flex gap-4">
+                                        <a href="#estimator" class="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold px-6 py-3 rounded-xl text-sm transition-all">
+                                            Estimate Price
+                                        </a>
+                                        <a href="#contact" class="bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold px-6 py-3 rounded-xl text-sm hover:opacity-90 transition-all">
+                                            Request Consultation
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="relative bg-slate-900 rounded-2xl overflow-hidden aspect-video shadow-lg p-8 text-white border border-slate-800">
+                                    {/* Circuit board vector pattern background overlay */}
+                                    <div class="absolute inset-0 opacity-15 bg-[radial-gradient(circle_at_center,var(--tw-gradient-stops))] from-teal-400 via-transparent to-transparent"></div>
+                                    
+                                    <div class="relative h-full flex flex-col justify-between">
+                                        <div class="flex justify-between items-center">
+                                            <div class="w-10 h-10 bg-teal-500/10 text-teal-400 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-charging-station"></i></div>
+                                            <span class="text-[10px] font-bold text-slate-400">EV COMPLIANT</span>
+                                        </div>
+
+                                        <div class="space-y-2">
+                                            <div class="text-xs text-slate-400">Recommended Selection</div>
+                                            <h4 class="text-xl font-bold">Smart Charger Deployment</h4>
+                                            <p class="text-xs text-slate-300 leading-relaxed">Matt can calculate exact loading configurations for your specific driveway layout, ensuring neat, non-obtrusive, compliant wiring runs.</p>
+                                        </div>
+
+                                        <div class="flex items-center gap-2 text-xs font-semibold text-teal-400">
+                                            <i class="fa-solid fa-shield-halved"></i>
+                                            <span>Full 3-Year Installation Warranty Included</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </section>
+
+                    {}
+                    {/* Interactive Live Quote Builder / Estimator */}
+                    <section id="estimator" class="py-20 lg:py-28 bg-slate-100 dark:bg-slate-900/40">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            
+                            {/* Header */}
+                            <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
+                                <span class="text-teal-500 dark:text-teal-400 text-xs font-extrabold tracking-widest uppercase">Pricing Transparency</span>
+                                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">Build Your Instant Project Estimate</h2>
+                                <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg">
+                                    No surprises, no pressure. Choose the services you require below to construct an immediate budget estimate, then submit it directly for confirmation.
+                                </p>
+                            </div>
+
+                            <div class="grid lg:grid-cols-12 gap-8 items-start">
+                                
+                                {/* Estimator Configurations Panel */}
+                                <form onSubmit={handleQuoteSubmit} class="lg:col-span-7 bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-700/50 shadow-md space-y-8">
+                                    
+                                    <div class="space-y-6">
+                                        <h3 class="text-xl font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-700 pb-3 flex items-center gap-2">
+                                            <i class="fa-solid fa-sliders text-teal-500"></i>
+                                            <span>Select Project Parameters</span>
+                                        </h3>
+
+                                        {/* Core Services selector */}
+                                        <div class="grid sm:grid-cols-2 gap-4">
+                                            {/* Consumer Unit Upgrade Selection */}
+                                            <div class="space-y-2">
+                                                <label class="text-xs font-bold text-slate-500 dark:text-slate-400 block">FUSEBOARD / CONSUMER UNIT</label>
+                                                <select 
+                                                    value={quoteData.consumerUnit}
+                                                    onChange={(e) => handleQuoteChange('consumerUnit', e.target.value)}
+                                                    class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-medium text-sm focus:ring-2 focus:ring-teal-500 outline-none"
+                                                >
+                                                    <option value="none">No Fuseboard work needed</option>
+                                                    <option value="standard">Standard 10-Way Dual RCD Board (+£550)</option>
+                                                    <option value="premium">Premium RCBO & Surge Protection (+£750)</option>
+                                                </select>
+                                            </div>
+
+                                            {/* EV Charger selection */}
+                                            <div class="space-y-2">
+                                                <label class="text-xs font-bold text-slate-500 dark:text-slate-400 block">EV SMART WALL CHARGER</label>
+                                                <select 
+                                                    value={quoteData.evCharger}
+                                                    onChange={(e) => handleQuoteChange('evCharger', e.target.value)}
+                                                    class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-medium text-sm focus:ring-2 focus:ring-teal-500 outline-none"
+                                                >
+                                                    <option value="none">No Charger installation</option>
+                                                    <option value="standard">Standard 7.4kW Smart Charger (+£850)</option>
+                                                    <option value="solar">Solar-Matching Smart Charger (+£1,150)</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="grid sm:grid-cols-2 gap-4">
+                                            {/* Full Rewire selection */}
+                                            <div class="space-y-2">
+                                                <label class="text-xs font-bold text-slate-500 dark:text-slate-400 block">PROPERTY REWIRING (FULL)</label>
+                                                <select 
+                                                    value={quoteData.rewire}
+                                                    onChange={(e) => handleQuoteChange('rewire', e.target.value)}
+                                                    class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-medium text-sm focus:ring-2 focus:ring-teal-500 outline-none"
+                                                >
+                                                    <option value="none">No Rewiring needed</option>
+                                                    <option value="flat">1-2 Bed Property Rewire (+£3,200)</option>
+                                                    <option value="semi">3 Bed Semi-Detached Rewire (+£4,500)</option>
+                                                    <option value="detached">4+ Bed Detached Rewire (+£5,800)</option>
+                                                </select>
+                                            </div>
+
+                                            {/* EICR Landlord Reports selection */}
+                                            <div class="space-y-2">
+                                                <label class="text-xs font-bold text-slate-500 dark:text-slate-400 block">COMPLIANCE / SAFETY REPORT</label>
+                                                <select 
+                                                    value={quoteData.eicr}
+                                                    onChange={(e) => handleQuoteChange('eicr', e.target.value)}
+                                                    class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-medium text-sm focus:ring-2 focus:ring-teal-500 outline-none"
+                                                >
+                                                    <option value="none">No safety checks requested</option>
+                                                    <option value="standard">Landlord EICR (Up to 10 circuits) (+£180)</option>
+                                                    <option value="premium">Full Homebuyer Safety Inspection (+£220)</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        {}
+                                        {/* Slider counters for sockets and downlights */}
+                                        <div class="grid sm:grid-cols-2 gap-6 pt-4 border-t border-slate-100 dark:border-slate-700">
+                                            <div class="space-y-2">
+                                                <div class="flex justify-between items-center">
+                                                    <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase">Extra Sockets (Double)</label>
+                                                    <span class="text-sm font-extrabold text-teal-500">{quoteData.extraSockets} Sockets (+£{quoteData.extraSockets * 85})</span>
+                                                </div>
+                                                <input 
+                                                    type="range" min="0" max="15" 
+                                                    value={quoteData.extraSockets}
+                                                    onChange={(e) => handleQuoteChange('extraSockets', parseInt(e.target.value))}
+                                                    class="w-full accent-teal-500"
+                                                />
+                                            </div>
+
+                                            <div class="space-y-2">
+                                                <div class="flex justify-between items-center">
+                                                    <label class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase">LED Downlights (Fitted)</label>
+                                                    <span class="text-sm font-extrabold text-teal-500">{quoteData.downlights} Lights (+£{quoteData.downlights * 45})</span>
+                                                </div>
+                                                <input 
+                                                    type="range" min="0" max="24" 
+                                                    value={quoteData.downlights}
+                                                    onChange={(e) => handleQuoteChange('downlights', parseInt(e.target.value))}
+                                                    class="w-full accent-teal-500"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        {/* Toggle Checklist */}
+                                        <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                                            <label class="flex items-center gap-3 bg-slate-50 dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer flex-1">
+                                                <input 
+                                                    type="checkbox" 
+                                                    checked={quoteData.outdoorSocket}
+                                                    onChange={(e) => handleQuoteChange('outdoorSocket', e.target.checked)}
+                                                    class="w-4 h-4 accent-teal-500 rounded"
+                                                />
+                                                <div>
+                                                    <span class="text-sm font-bold text-slate-800 dark:text-white block leading-none">Outdoor Double Socket</span>
+                                                    <span class="text-[10px] text-slate-500 mt-1 block">IP66 Weatherproof (+£95)</span>
+                                                </div>
+                                            </label>
+
+                                            <label class="flex items-center gap-3 bg-slate-50 dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer flex-1">
+                                                <input 
+                                                    type="checkbox" 
+                                                    checked={quoteData.smartHome}
+                                                    onChange={(e) => handleQuoteChange('smartHome', e.target.checked)}
+                                                    class="w-4 h-4 accent-teal-500 rounded"
+                                                />
+                                                <div>
+                                                    <span class="text-sm font-bold text-slate-800 dark:text-white block leading-none">Smart Controls Integration</span>
+                                                    <span class="text-[10px] text-slate-500 mt-1 block">Nest/Hive Smart Stat (+£180)</span>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    {/* Quote Contact Sub-form details */}
+                                    <div class="space-y-4 pt-6 border-t border-slate-100 dark:border-slate-700">
+                                        <h3 class="text-md font-bold text-slate-900 dark:text-white">Secure This Estimated Budget</h3>
+                                        <p class="text-xs text-slate-500">Provide basic contact info. Matt will reach out within 24 hours to arrange an accurate, no-obligation site check.</p>
+                                        
+                                        <div class="grid sm:grid-cols-2 gap-4">
+                                            <input 
+                                                type="text" placeholder="Your Name" required
+                                                value={quoteData.name}
+                                                onChange={(e) => handleQuoteChange('name', e.target.value)}
+                                                class="p-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 outline-none focus:ring-2 focus:ring-teal-500"
+                                            />
+                                            <input 
+                                                type="tel" placeholder="Phone Number" required
+                                                value={quoteData.phone}
+                                                onChange={(e) => handleQuoteChange('phone', e.target.value)}
+                                                class="p-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 outline-none focus:ring-2 focus:ring-teal-500"
+                                            />
+                                        </div>
+                                        <div class="grid sm:grid-cols-2 gap-4">
+                                            <input 
+                                                type="email" placeholder="Email Address" required
+                                                value={quoteData.email}
+                                                onChange={(e) => handleQuoteChange('email', e.target.value)}
+                                                class="p-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 outline-none focus:ring-2 focus:ring-teal-500"
+                                            />
+                                            <input 
+                                                type="text" placeholder="Dorset Postcode (e.g. BH21)" required
+                                                value={quoteData.postcode}
+                                                onChange={(e) => handleQuoteChange('postcode', e.target.value)}
+                                                class="p-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 outline-none focus:ring-2 focus:ring-teal-500"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <button 
+                                        type="submit" 
+                                        class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-teal-500 dark:hover:bg-teal-600 text-white font-bold p-4 rounded-xl text-sm transition-all"
+                                    >
+                                        Submit Estimate To Matt
+                                    </button>
+
+                                </form>
+
+                                {}
+                                {/* Estimator Output Receipt Column */}
+                                <div class="lg:col-span-5 space-y-6">
+                                    <div class="bg-gradient-to-b from-slate-900 to-slate-950 p-6 sm:p-8 rounded-3xl border border-slate-800 text-white shadow-xl relative overflow-hidden">
+                                        <div class="absolute inset-0 opacity-5 bg-[radial-gradient(ellipse_at_bottom,var(--tw-gradient-stops))] from-teal-400 via-transparent to-transparent"></div>
+                                        
+                                        <div class="border-b border-slate-800 pb-4 mb-6 flex justify-between items-center">
+                                            <div>
+                                                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Pricing Overview</h4>
+                                                <h3 class="text-xl font-bold">Estimated Cost Breakdown</h3>
+                                            </div>
+                                            <div class="text-amber-400 text-2xl"><i class="fa-solid fa-receipt"></i></div>
+                                        </div>
+
+                                        <div class="space-y-4">
+                                            {/* Line Item details based on selection */}
+                                            {quoteData.consumerUnit !== 'none' && (
+                                                <div class="flex justify-between text-xs">
+                                                    <span class="text-slate-300">Consumer Unit Installation</span>
+                                                    <span class="font-bold">£{quoteData.consumerUnit === 'standard' ? '550' : '750'}.00</span>
+                                                </div>
+                                            )}
+                                            {quoteData.evCharger !== 'none' && (
+                                                <div class="flex justify-between text-xs">
+                                                    <span class="text-slate-300">OZEV Approved EV Charger</span>
+                                                    <span class="font-bold">£{quoteData.evCharger === 'standard' ? '850' : '1,150'}.00</span>
+                                                </div>
+                                            )}
+                                            {quoteData.rewire !== 'none' && (
+                                                <div class="flex justify-between text-xs">
+                                                    <span class="text-slate-300">Property Rewiring Contractor work</span>
+                                                    <span class="font-bold">£{quoteData.rewire === 'flat' ? '3,200' : quoteData.rewire === 'semi' ? '4,500' : '5,800'}.00</span>
+                                                </div>
+                                            )}
+                                            {quoteData.eicr !== 'none' && (
+                                                <div class="flex justify-between text-xs">
+                                                    <span class="text-slate-300">EICR Compliance testing</span>
+                                                    <span class="font-bold">£{quoteData.eicr === 'standard' ? '180' : '220'}.00</span>
+                                                </div>
+                                            )}
+                                            {quoteData.extraSockets > 0 && (
+                                                <div class="flex justify-between text-xs">
+                                                    <span class="text-slate-300">Double Sockets Installed ({quoteData.extraSockets})</span>
+                                                    <span class="font-bold">£{quoteData.extraSockets * 85}.00</span>
+                                                </div>
+                                            )}
+                                            {quoteData.downlights > 0 && (
+                                                <div class="flex justify-between text-xs">
+                                                    <span class="text-slate-300">Smart Fire-Rated Downlights ({quoteData.downlights})</span>
+                                                    <span class="font-bold">£{quoteData.downlights * 45}.00</span>
+                                                </div>
+                                            )}
+                                            {quoteData.outdoorSocket && (
+                                                <div class="flex justify-between text-xs">
+                                                    <span class="text-slate-300">IP66 Weatherproof Socket</span>
+                                                    <span class="font-bold">£95.00</span>
+                                                </div>
+                                            )}
+                                            {quoteData.smartHome && (
+                                                <div class="flex justify-between text-xs">
+                                                    <span class="text-slate-300">Smart Control Station Setup</span>
+                                                    <span class="font-bold">£180.00</span>
+                                                </div>
+                                            )}
+
+                                            {/* Default fallback line item if nothing is selected */}
+                                            {quoteData.consumerUnit === 'none' && quoteData.evCharger === 'none' && quoteData.rewire === 'none' && quoteData.eicr === 'none' && quoteData.extraSockets === 0 && quoteData.downlights === 0 && !quoteData.outdoorSocket && !quoteData.smartHome && (
+                                                <div class="text-slate-500 text-xs text-center py-6">
+                                                    Select options on the left to see dynamic price updates.
+                                                </div>
+                                            )}
+
+                                            {/* Subtotal metrics */}
+                                            <div class="border-t border-slate-800/80 pt-4 mt-6 space-y-4">
+                                                <div class="flex justify-between text-xs">
+                                                    <span class="text-slate-400">Estimated Duration on Site</span>
+                                                    <span class="font-bold text-amber-400 flex items-center gap-1.5"><i class="fa-solid fa-clock"></i> ~ {estimatedHours} hrs</span>
+                                                </div>
+                                                
+                                                <div class="flex justify-between items-baseline pt-2">
+                                                    <span class="text-sm font-bold text-slate-300">Estimated Total:</span>
+                                                    <div class="text-right">
+                                                        <span class="text-3xl font-black text-teal-400">£{estimatedTotal.toLocaleString()}</span>
+                                                        <span class="text-[10px] text-slate-500 block">Inc. Materials & Certification</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="mt-6 p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-400 flex gap-3">
+                                            <div class="text-amber-500 text-lg mt-0.5"><i class="fa-solid fa-shield-halved"></i></div>
+                                            <p>This provides an initial budget calculation. Our site-specific written quotations are strictly customized based on structural layouts, guaranteeing zero surprise charges.</p>
+                                        </div>
+                                    </div>
+
+                                    {/* Modal Confirmation Message box */}
+                                    {quoteSubmitted && (
+                                        <div class="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 p-6 rounded-2xl space-y-3 shadow-lg">
+                                            <div class="flex items-center gap-3 text-emerald-600 dark:text-emerald-400">
+                                                <div class="text-2xl"><i class="fa-solid fa-circle-check"></i></div>
+                                                <h4 class="font-bold">Thank You, {quoteData.name || 'Customer'}!</h4>
+                                            </div>
+                                            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                                Your tailored estimate of <strong>£{estimatedTotal.toLocaleString()}</strong> has been captured. Matt McClure will reach out via phone <strong>({quoteData.phone})</strong> or email to finalize details.
+                                            </p>
+                                            <button 
+                                                onClick={() => setQuoteSubmitted(false)}
+                                                class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+                                            >
+                                                Edit Estimate Configuration
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </section>
+
+                    {}
+                    {/* Why Choose Breeze Section (Meet Matt) */}
+                    <section id="meet-matt" class="py-20 lg:py-28 bg-white dark:bg-slate-950">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                                
+                                {/* Photo & visual metrics column */}
+                                <div class="lg:col-span-5 relative">
+                                    <div class="relative max-w-sm mx-auto">
+                                        <div class="absolute -inset-2 bg-gradient-to-tr from-sky-500 to-teal-400 rounded-3xl opacity-20 blur-lg"></div>
+                                        
+                                        {/* Stylized electric silhouette avatar */}
+                                        <div class="relative bg-slate-900 border border-slate-800 rounded-3xl aspect-[4/5] overflow-hidden flex flex-col justify-end p-8 text-white shadow-2xl">
+                                            <div class="absolute inset-0 bg-gradient-to-b from-teal-500/10 via-transparent to-slate-950"></div>
+                                            
+                                            {/* Custom modern vector drawing of Matt with hard hat & multimeter */}
+                                            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-48 h-48 rounded-full border-4 border-teal-500/20 bg-teal-500/5 flex items-center justify-center">
+                                                <i class="fa-solid fa-user-gear text-6xl text-teal-400 animate-pulse"></i>
+                                            </div>
+
+                                            <div class="relative z-10 space-y-1">
+                                                <div class="text-xs font-bold text-teal-400 uppercase tracking-widest">Director & Lead Engineer</div>
+                                                <h3 class="text-2xl font-extrabold tracking-tight">Matt McClure</h3>
+                                                <p class="text-xs text-slate-400">Breeze Electrical Contractors Ltd</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Editorial Content Column */}
+                                <div class="lg:col-span-7 space-y-8">
+                                    <div class="space-y-4">
+                                        <span class="text-teal-500 dark:text-teal-400 text-xs font-extrabold tracking-widest uppercase">The Breeze Promise</span>
+                                        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">One Trusted Face, Consistent Craftsmanship</h2>
+                                        <p class="text-slate-600 dark:text-slate-300 text-base">
+                                            Hi, I'm Matt. When you book Breeze Electrical Contractors, you deal directly with me. From the initial layout planning and quote, to executing the cables, installing the switches, and certifying the final circuits—I carry out all the work myself.
+                                        </p>
+                                        <p class="text-slate-600 dark:text-slate-300 text-base">
+                                            No rotating sub-contractor crews, no communication breakdowns. Just meticulous, 18th Edition-compliant workmanship from a friendly local expert who respects your property as if it were his own.
+                                        </p>
+                                    </div>
+
+                                    {/* Bullet feature checklist */}
+                                    <div class="grid sm:grid-cols-2 gap-4">
+                                        {[
+                                            { title: "No Sub-Contractors", desc: "You deal with Matt from start to tidy finish.", icon: "fa-user-check" },
+                                            { title: "Punctual & Immaculate", desc: "No mess, no delays, full respect for carpets and walls.", icon: "fa-broom" },
+                                            { title: "Plain English Explanations", desc: "Clear diagnostics without confusing trade jargon.", icon: "fa-comment-dots" },
+                                            { title: "Certified compliance documentation", desc: "Fully certified with safety notifications immediately logged.", icon: "fa-certificate" }
+                                        ].map((feat, idx) => (
+                                            <div key={idx} class="flex gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
+                                                <div class="text-teal-500 text-xl"><i class={`fa-solid ${feat.icon}`}></i></div>
+                                                <div>
+                                                    <h4 class="font-bold text-sm text-slate-950 dark:text-white">{feat.title}</h4>
+                                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-normal">{feat.desc}</p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </section>
+
+                    {}
+                    {/* Reviews & Testimonials Section */}
+                    <section id="reviews" class="py-20 lg:py-28 bg-slate-50 dark:bg-slate-900/10 border-t border-slate-200/80 dark:border-slate-800/80">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            
+                            {/* Header */}
+                            <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
+                                <span class="text-teal-500 dark:text-teal-400 text-xs font-extrabold tracking-widest uppercase">Verified Customer Feedback</span>
+                                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">Rated 5.0 Stars Across Dorset</h2>
+                                <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg">
+                                    We believe our work speaks for itself. Read real local testimonials from families and business owners around Wimborne and Poole.
+                                </p>
+                            </div>
+
+                            {/* Reviews cards grid */}
+                            <div class="grid md:grid-cols-3 gap-8">
+                                {testimonials.map((t, idx) => (
+                                    <div key={idx} class="bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-700/50 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                                        <div class="space-y-4">
+                                            {/* Rating Stars */}
+                                            <div class="flex gap-1 text-amber-400 text-sm">
+                                                {[...Array(t.rating)].map((_, i) => <i key={i} class="fa-solid fa-star"></i>)}
+                                            </div>
+                                            <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed italic">
+                                                "{t.text}"
+                                            </p>
+                                        </div>
+
+                                        <div class="border-t border-slate-100 dark:border-slate-700/80 pt-4 mt-6 flex justify-between items-center text-xs">
+                                            <div>
+                                                <h4 class="font-extrabold text-slate-900 dark:text-white">{t.name}</h4>
+                                                <span class="text-slate-400">{t.location}</span>
+                                            </div>
+                                            <span class="text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-900 px-2 py-1 rounded">{t.date}</span>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {/* Trust score overview block */}
+                            <div class="mt-12 text-center p-6 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 max-w-lg mx-auto shadow-sm">
+                                <div class="text-2xl font-black text-slate-900 dark:text-white flex items-center justify-center gap-2">
+                                    <span>5.0</span>
+                                    <div class="flex gap-1 text-amber-400 text-sm">
+                                        {[...Array(5)].map((_, i) => <i key={i} class="fa-solid fa-star"></i>)}
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-2">Based on over 140+ positive local reviews around Wimborne & Dorset.</p>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    {}
+                    {/* Contact & Map Section */}
+                    <section id="contact" class="py-20 lg:py-28 bg-white dark:bg-slate-950 border-t border-slate-200/80 dark:border-slate-800/80 relative">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div class="grid lg:grid-cols-12 gap-12 items-start">
+                                
+                                {/* Service Info & Area Map Column */}
+                                <div class="lg:col-span-5 space-y-8">
+                                    <div class="space-y-4">
+                                        <span class="text-teal-500 dark:text-teal-400 text-xs font-extrabold tracking-widest uppercase">Coverage Region</span>
+                                        <h2 class="text-3xl font-extrabold text-slate-900 dark:text-white">Serving Wimborne & Surrounding Areas</h2>
+                                        <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
+                                            Based in <strong>Corfe Mullen, Wimborne</strong>. Matt provides prompt, reliable domestic and commercial electrical support throughout a 15-mile radius, including:
+                                        </p>
+                                    </div>
+
+                                    {/* Stylized Dorset Map Grid */}
+                                    <div class="bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 rounded-3xl space-y-4 relative overflow-hidden">
+                                        <h4 class="font-bold text-xs text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                            <i class="fa-solid fa-map-location-dot text-teal-500"></i>
+                                            <span>Active Coverage Sectors</span>
+                                        </h4>
+                                        
+                                        <div class="grid grid-cols-2 gap-3 text-xs font-bold text-slate-700 dark:text-slate-300">
+                                            {["Wimborne Minster", "Corfe Mullen", "Broadstone & Merley", "Poole & Hamworthy", "Bournemouth", "Christchurch & Ferndown"].map((area, idx) => (
+                                                <div key={idx} class="flex items-center gap-2">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
+                                                    <span>{area}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        {/* Stylized Grid map sketch using CSS shapes */}
+                                        <div class="mt-4 h-32 bg-slate-200/50 dark:bg-slate-950 rounded-2xl relative border border-slate-200 dark:border-slate-850 overflow-hidden">
+                                            <div class="absolute inset-0 opacity-15 bg-[linear-gradient(to_right,#808080_1px,transparent_1px),linear-gradient(to_bottom,#808080_1px,transparent_1px)] bg-[size:16px_16px]"></div>
+                                            {/* Core center marker for Wimborne/Corfe Mullen */}
+                                            <div class="absolute top-1/2 left-1/3 transform -translate-y-1/2">
+                                                <span class="absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75 animate-ping"></span>
+                                                <div class="relative w-4.5 h-4.5 bg-teal-500 rounded-full border-4 border-white dark:border-slate-950 flex items-center justify-center text-white"></div>
+                                                <span class="absolute left-6 top-0 text-[10px] font-black text-slate-800 dark:text-slate-100 whitespace-nowrap bg-white/80 dark:bg-slate-900/80 px-1.5 py-0.5 rounded border border-slate-200/50 dark:border-slate-800/50">WIMBORNE (BH21)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Direct info list */}
+                                    <div class="space-y-4 text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 bg-slate-100 dark:bg-slate-800 text-teal-500 rounded-xl flex items-center justify-center text-md"><i class="fa-solid fa-phone"></i></div>
+                                            <div>
+                                                <span class="text-xs text-slate-400 block leading-none">Mobile Support Call</span>
+                                                <a href="tel:07966159749" class="hover:text-teal-500 transition-colors">07966 159749</a>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 bg-slate-100 dark:bg-slate-800 text-teal-500 rounded-xl flex items-center justify-center text-md"><i class="fa-solid fa-envelope"></i></div>
+                                            <div>
+                                                <span class="text-xs text-slate-400 block leading-none">Inquiries Email</span>
+                                                <a href="mailto:info@breezeelectrical.co.uk" class="hover:text-teal-500 transition-colors">info@breezeelectrical.co.uk</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Quick Message Enquiry Form */}
+                                <div class="lg:col-span-7 bg-slate-50 dark:bg-slate-900/50 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                                    <form onSubmit={handleContactSubmit} class="space-y-6">
+                                        <h3 class="text-xl font-bold text-slate-900 dark:text-white">Send Direct Message</h3>
+                                        <p class="text-xs text-slate-500">Need diagnostic assistance, minor repairs, or a bespoke quotation? Fire Matt a message directly.</p>
+
+                                        <div class="grid sm:grid-cols-2 gap-4">
+                                            <input 
+                                                type="text" placeholder="Your Name" required
+                                                class="w-full p-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 outline-none focus:ring-2 focus:ring-teal-500"
+                                            />
+                                            <input 
+                                                type="tel" placeholder="Phone Number" required
+                                                class="w-full p-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 outline-none focus:ring-2 focus:ring-teal-500"
+                                            />
+                                        </div>
+                                        <div class="grid sm:grid-cols-2 gap-4">
+                                            <input 
+                                                type="email" placeholder="Email Address" required
+                                                class="w-full p-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 outline-none focus:ring-2 focus:ring-teal-500"
+                                            />
+                                            <input 
+                                                type="text" placeholder="Postcode / Town" required
+                                                class="w-full p-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 outline-none focus:ring-2 focus:ring-teal-500"
+                                            />
+                                        </div>
+                                        <textarea 
+                                            placeholder="Tell Matt about your electrical requirements (e.g. socket repair, downlights wiring layout, fuseboard age, etc.)..." 
+                                            rows="4" required
+                                            class="w-full p-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 outline-none focus:ring-2 focus:ring-teal-500"
+                                        ></textarea>
+
+                                        <button 
+                                            type="submit" 
+                                            class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-teal-500 dark:hover:bg-teal-600 text-white font-bold p-4 rounded-xl text-sm transition-all"
+                                        >
+                                            Send Secure Inquiry
+                                        </button>
+                                    </form>
+
+                                    {contactSubmitted && (
+                                        <div class="mt-6 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 p-4 rounded-xl text-emerald-700 dark:text-emerald-400 text-xs font-semibold flex items-center gap-2.5">
+                                            <i class="fa-solid fa-circle-check text-base"></i>
+                                            <span>Message sent successfully! Matt will contact you shortly to review your request.</span>
+                                        </div>
+                                    )}
+                                </div>
+
+                            </div>
+                        </div>
+                    </section>
+
+                    {}
+                    {/* FAQ Section */}
+                    <section class="py-20 bg-slate-100 dark:bg-slate-900/20 border-t border-slate-200/80 dark:border-slate-800">
+                        <div class="max-w-4xl mx-auto px-4 sm:px-6">
+                            
+                            <div class="text-center mb-12 space-y-2">
+                                <span class="text-teal-500 dark:text-teal-400 text-xs font-extrabold tracking-widest uppercase">Expert Guidance</span>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Frequently Asked Questions</h2>
+                            </div>
+
+                            <div class="space-y-4">
+                                {[
+                                    { q: "What is an EICR, and do I legally need one?", a: "An Electrical Installation Condition Report (EICR) is an in-depth safety check of your building's electrical infrastructure. Landlords in England and Wales are legally required to secure an EICR every 5 years, or on change of tenancy. It is also strongly recommended for private home buyers before purchase." },
+                                    { q: "How long does a fuseboard upgrade take?", a: "A standard, compliant domestic consumer unit upgrade usually takes around 4 to 6 hours on site. This includes mounting the new fire-rated steel board, sorting out cables, and performing deep 18th Edition safety testing on all circuits, with official certification delivered shortly after." },
+                                    { q: "Do you charge for quotes and site visits?", a: "No. All site inspection visits and written quotations are 100% free of charge and come with no obligation. Matt visits your property to inspect layout spacing and load limits firsthand, ensuring the estimate is perfectly accurate." },
+                                    { q: "Are you insured and qualified?", a: "Yes. Breeze Electrical Contractors is fully insured with comprehensive public liability cover. Matt McClure holds standard City & Guilds NVQ Level 3 and current 18th Edition BS7671 qualifications, certified under the ECS Gold Card scheme." }
+                                ].map((faq, idx) => (
+                                    <details key={idx} class="group bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/60 dark:border-slate-700/50 shadow-sm cursor-pointer [&_summary::-webkit-details-marker]:hidden">
+                                        <summary class="flex justify-between items-center font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                                            <span>{faq.q}</span>
+                                            <span class="text-teal-500 group-open:rotate-180 transition-transform"><i class="fa-solid fa-chevron-down"></i></span>
+                                        </summary>
+                                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-3 leading-relaxed">
+                                            {faq.a}
+                                        </p>
+                                    </details>
+                                ))}
+                            </div>
+
+                        </div>
+                    </section>
+
+                    {}
+                    {/* Page Footer */}
+                    <footer class="bg-slate-900 text-white pt-16 pb-8 border-t border-slate-850">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div class="grid md:grid-cols-4 gap-8 pb-12 border-b border-slate-800">
+                                
+                                <div class="space-y-4">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 bg-teal-500 text-white rounded-lg flex items-center justify-center text-sm font-bold"><i class="fa-solid fa-bolt"></i></div>
+                                        <span class="text-lg font-black tracking-tight">BREEZE</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 leading-relaxed">
+                                        Professional domestic and commercial electrical contracting. 18th Edition fully qualified, aligned with leading safety standards.
+                                    </p>
+                                </div>
+
+                                <div class="space-y-3">
+                                    <h4 class="text-xs font-bold uppercase tracking-widest text-slate-400">Services</h4>
+                                    <ul class="space-y-2 text-xs text-slate-300">
+                                        <li><a href="#services" class="hover:text-teal-400 transition-colors">Domestic Alterations</a></li>
+                                        <li><a href="#services" class="hover:text-teal-400 transition-colors">Fuseboard Upgrades</a></li>
+                                        <li><a href="#services" class="hover:text-teal-400 transition-colors">EV Smart Chargers</a></li>
+                                        <li><a href="#services" class="hover:text-teal-400 transition-colors">Landlord EICR Reports</a></li>
+                                    </ul>
+                                </div>
+
+                                <div class="space-y-3">
+                                    <h4 class="text-xs font-bold uppercase tracking-widest text-slate-400">Quick Links</h4>
+                                    <ul class="space-y-2 text-xs text-slate-300">
+                                        <li><a href="#before-after" class="hover:text-teal-400 transition-colors">Before & After Slider</a></li>
+                                        <li><a href="#estimator" class="hover:text-teal-400 transition-colors">Quote Builder Tool</a></li>
+                                        <li><a href="#meet-matt" class="hover:text-teal-400 transition-colors">Our Electrician Promise</a></li>
+                                        <li><a href="#contact" class="hover:text-teal-400 transition-colors">Submit Direct Inquiry</a></li>
+                                    </ul>
+                                </div>
+
+                                <div class="space-y-3">
+                                    <h4 class="text-xs font-bold uppercase tracking-widest text-slate-400">Business Registry</h4>
+                                    <p class="text-xs text-slate-400">
+                                        Breeze Electrical Contractors Limited <br/>
+                                        Registered in England & Wales. <br/>
+                                        Company Registration Number: 10585698 <br/>
+                                        Office: BH21 3JA
+                                    </p>
+                                </div>
+
+                            </div>
+
+                            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] sm:text-xs text-slate-500">
+                                <p>© 2026 Breeze Electrical Contractors Limited. All rights reserved.</p>
+                                <div class="flex gap-6">
+                                    <span class="hover:text-slate-300">Terms of Use</span>
+                                    <span class="hover:text-slate-300">Privacy Policy</span>
+                                    <span class="hover:text-slate-300">Safety Compliant BS7671</span>
+                                </div>
+                            </div>
+                        </div>
+                    </footer>
+
+                </div>
+            );
+        }
+
+        // Mount the React app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+
+</body>
+</html>
